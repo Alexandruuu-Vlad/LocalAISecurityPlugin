@@ -1,0 +1,73 @@
+<idea-plugin>
+    <id>io.github.alexandru.localaisecurity</id>
+    <name>Local AI Security Analyzer</name>
+    <version>1.0.0</version>
+    <vendor email="alexandru@localaisecurity.dev" url="https://github.com">Alexandru</vendor>
+
+    <description><![CDATA[
+      <b>Local AI Security Analyzer</b> is a privacy-first, multi-language static security analysis and automated refactoring plugin powered by local LLMs via <b>Ollama</b>.<br/><br/>
+      <b>Key Features:</b>
+      <ul>
+        <li><b>100% Local & Private:</b> All code analysis runs locally via Ollama REST API — your source code never leaves your machine.</li>
+        <li><b>Real-Time Editor Inspections:</b> Instant detection of SQL Injection, Command Injection, Hardcoded Secrets, Path Traversal, Weak Cryptography, Insecure Deserialization, and Buffer Overflows across Java, Python, C#, C/C++, and JS/TS.</li>
+        <li><b>Function-Level AI Quick-Fixes (Alt + Enter):</b> Automatically extracts enclosing function context and generates compilable fixes with side-by-side Diff preview and 1-Click Undo support.</li>
+        <li><b>Multi-File Folder Audits & Export:</b> Recursively scan project folders and export structured security reports to HTML or Markdown.</li>
+        <li><b>DevSecOps Pre-Commit Gate:</b> Automatically scans staged files before Git commit and blocks CRITICAL/HIGH vulnerabilities.</li>
+      </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+      <b>1.0.0</b>
+      <ul>
+        <li>Initial public release with multi-language support (Java, Python, C#, C/C++, JS/TS).</li>
+        <li>Dynamic Ollama model discovery, function-level Quick-Fixes, Diff preview, folder audits, and Git Pre-Commit Gate.</li>
+      </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends optional="true">com.intellij.modules.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="org.example.SecuritySettingsState"/>
+
+        <applicationConfigurable
+                parentId="tools"
+                instance="org.example.SecuritySettingsConfigurable"
+                id="org.example.SecuritySettingsConfigurable"
+                displayName="Local AI Security"/>
+
+        <localInspection
+                displayName="Local AI Security Analysis"
+                groupName="Security AI"
+                shortName="SecurityInspection"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="org.example.SecurityInspection"/>
+
+        <toolWindow
+                id="Security AI"
+                secondary="true"
+                icon="AllIcons.General.InspectionsEye"
+                anchor="bottom"
+                factoryClass="org.example.SecurityToolWindowFactory"/>
+
+        <checkinHandlerFactory implementation="org.example.SecurityCheckinHandlerFactory"/>
+    </extensions>
+
+    <actions>
+        <action id="io.github.alexandru.ScanSecurityAction"
+                class="org.example.ScanSecurityAction"
+                text="Scan for Security Vulnerabilities (Local AI)"
+                description="Scan current file or selection for security vulnerabilities using local Ollama LLM">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt S"/>
+        </action>
+
+        <action id="io.github.alexandru.ScanFolderSecurityAction"
+                class="org.example.ScanFolderSecurityAction"
+                text="Scan Folder for Security Vulnerabilities (Local AI)"
+                description="Recursively scan all source files in the selected folder using local Ollama LLM">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="first"/>
+        </action>
+    </actions>
+</idea-plugin>
